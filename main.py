@@ -3,6 +3,9 @@ from drafter import *
 from bakery import assert_equal
 import random
 
+set_website_style("brutal")
+
+
 @dataclass
 class ArtPrompt:
     subject: str
@@ -15,13 +18,14 @@ class ArtPrompt:
 class State:
     prompt: list[ArtPrompt]
     current_prompt: str
+    current_challenge: str
     custom_subject: str
     selected_setting: str
     generation_count: int
 
-subjects = ["Unicorn", "Duck", "Cake", "Turtle", "Limb", "Horse", "Narwhal", "Cheeseburger", "Car", "Pigeon"]
-settings = ["In the Forest", "On a Train", "In a Cave", "On a Skyscraper", "In a Circus Tent", "In a Tomb", "On a Volcano", "In a Prison", "In a Vending Machine", "On TV"]
-adjectives= ["Furious", "Curious", "Running", "Melted", "Giant", "Spiky", "Flying", "Rainbow", "Crusty", "Burnt"]
+subjects = ["dog", "duck", "cake", "turtle", "limb", "horse", "narwhal", "cheeseburger", "car", "pigeon", "zombie", "flower", "traffic cone", "sofa", "lollipop", "donut", "pig", "bear" ]
+settings = ["in the forest", "on a train", "on a cave", "on a skyscraper", "in a circus tent", "in a tomb", "on a volcano", "in a prison", "in a vending Machine", "on TV", "in your house", "in the river", "in the desert", "on a farm", "in the city", "in the ocean"]
+adjectives= ["furious", "curious", "running", "melted", "giant", "spiky", "flying", "rainbow", "crusty", "burnt", "spooky", "smelly", "beautiful", "ugly", "glowing", "spectacular"]
 
 @route
 def index(state: State) -> Page:
@@ -56,18 +60,28 @@ def generate_prompt(state: State) -> Page:
         
         Text("Enter a Subject"),
         TextBox("subject"),
+                
+        
         
         Text("Pick a Setting"),
-        SelectBox("setting", ["In the forest",
-                              "On a train",
-                              "In a cave",
-                              "On a skyscraper",
-                              "In a circus tent",
-                              "In a tomb",
-                              "On a volcano",
-                              "In a prison",
-                              "In a vending machine",
-                              "On TV"
+        SelectBox("setting", ["in the forest",
+                              "on a train",
+                              "in a cave",
+                              "on a skyscraper",
+                              "in a circus tent",
+                              "in a tomb",
+                              "on a volcano",
+                              "in a prison",
+                              "in a vending machine",
+                              "on TV",
+                              "on a mountain",
+                              "in a jellyfish",
+                              "in a parking lot",
+                              "in space",
+                              "on pluto",
+                              "in a fire",
+                              "on a deserted island",
+                              "in a box"
                             ]),
             
         Button("Generate!", "generate"),
@@ -88,21 +102,29 @@ def generate(state: State, subject: str, setting:str):
     Returns:
         Page: Shows the full sentence and gives options of what to do next.
     """
+    if subject[0].lower() in "aeiou":
+        article = "An "
+    else:
+        article = "A "
+
+    state.current_prompt = (
+        article + subject + " " + setting + "!"
+    )
+    
     state.custom_subject= subject
     state.selected_setting= setting
-    
-    state.current_prompt= (
-        "A " + subject + " " + setting + "!"
-    )
     
     state.generation_count += 1
     
     return Page(state, [
         Header("Your Art Prompt!"),
         Text(state.current_prompt),
+        Button("Save Prompt", "save_prompt"),
+        "\n",
         Button("Generate Another", "generate_prompt"),
+        "\n",
         Button("Home", "index"),
-        Button("Save Prompt", "save_prompt")
+        
     ])
 
 @route
@@ -148,8 +170,9 @@ def randoms(state: State):
 
     return Page(state, [
         Text(state.current_prompt),
-        Button("Try Again", "random_prompt"),
         Button("Save Prompt", "save_prompt"),
+        "\n",
+        Button("Try Again", "randoms"),
         "\n",
         Button("Home", "index"),
     ])
@@ -169,7 +192,10 @@ def saved_prompts(state: State):
     for i in range(len(state.prompt)):
 
         prompt = state.prompt[i]
-
+        
+        page_components.append(
+        LineBreak()
+        )
         page_components.append(
             Text(prompt.full_prompt)
         )
@@ -185,6 +211,9 @@ def saved_prompts(state: State):
                 "toggle_favorite",
                 [Argument("prompt_index", i)]
             )
+        )
+    page_components.append(
+        LineBreak()
         )
     page_components.append(
      Button("Home", "index")
@@ -228,18 +257,24 @@ def favorite_prompts(state: State):
         prompt = state.prompt[i]
 
         if prompt.favorite:
-
+            
+            page_components.append(
+        LineBreak()
+        )
             page_components.append(
                 Text(prompt.full_prompt)
             )
 
             page_components.append(
                 Button(
-                    "Remove Favorite",
+                    "← Remove",
                     "toggle_favorite",
                     [Argument("prompt_index", i)]
                 )
             )
+    page_components.append(
+        LineBreak()
+        )
     page_components.append(
      Button("Home", "index")
 )
@@ -260,7 +295,7 @@ def toggle_favorite(state: State, prompt_index: int):
     prompt = state.prompt[prompt_index]
 
     prompt.favorite = not prompt.favorite
-
+    
     return favorite_prompts(state)
 
 @route
@@ -289,19 +324,43 @@ def art_challenges(state: State) -> Page:
     return Page(state, [
         Header("Art Challenges"),
         
-        Text("Choose a Drawing Challenge!"),
-        "\n",
-        Text("Challenge 1: Find a whiteborad and draw a character that takes up the whole board."),
-        "\n",
-        Text("Challenge 2: Have your friends give you random words and create characters that represent those words."),
-        "\n",
-        Text("Challenge 3: Draw using a medium you hate."),
-        "\n",
-        Text("Challenge 4: Draw a face but roll a die for each facial feature to know how many to draw."),
-        "\n",
-        Text("Challenge 5: Have a photoshoot with your friends and draw caricatures of the photos."),
+        Button("Challenge Me!", "challenges"),
+        
+        Text(state.current_challenge),
         "\n",
         Button("Home", "index")
+    ])
+
+
+@route
+def challenges(state: State):
+    """Chooses a subject, setting, and adjective randomly and creates a sentence.
+    Args:
+        state(State): dataclass for the website
+    Returns:
+        Page: Shows the full random art prompt to the user and gives options of what to do next.
+    """
+    artchall = ["Find a whiteborad and draw a character that takes up the whole board",
+                "Have your friends give you random words and create characters that represent those words",
+                "Draw using a medium you hate",
+                "Draw a face but roll a die for each facial feature to know how many to draw",
+                "Have a photoshoot with your friends and draw caricatures of the photos",
+                "Draw your friend upside down and don't flip the paper the right way until you're done",
+                "With a group each have a piece of paper and draw for 2 minutes then pass the paper in a circle until everyone has drawn on each other's papers",
+                "Draw something but you can only use the word of the object as your pencil strokes (ex. write apple multiple times to form a shape of an apple)",
+                "Draw what a song sounds like in your head",
+                "Use the random generator and draw it with your eyes closed"
+                ]
+
+    subject = random.choice(artchall)
+    
+    state.current_challenge= subject
+    
+    return Page(state, [
+        Text(state.current_challenge),
+        Button("Try Again", "challenges"),
+        "\n",
+        Button("Home", "index"),
     ])
 
 @route
@@ -320,7 +379,7 @@ def about(state: State) -> Page:
         Text("It gives fun inspirations to artists that need some unserious prompts to help with art block or creativity"),
         "\n",
         "\n",
-        Text("Goof Art Includes:"),
+        bold("Goof Art Includes:"),
         "\n",
         Text("Custom Prompt Generator"),
         "\n",
@@ -333,22 +392,30 @@ def about(state: State) -> Page:
         Button("Home", "index")
     ])
     
-assert_equal(index(State([], "", "", "", 0)).state.prompt, [])
-assert_equal(generate_prompt(State([], "", "", "", 0)).state.current_prompt, "")
-assert_equal(generate(State([], "", "", "", 0), "Dragon", "In a Cave").state.current_prompt, "A Dragon In a Cave!")
-assert_equal(random_prompt(State([], "", "", "", 0)).state.current_prompt, "")
-assert_equal(randoms(State([], "", "", "", 0)).state.generation_count, 1)
-assert_equal(saved_prompts(State([], "", "", "", 0)).state.prompt, [])
-assert_equal(save_prompt(State([], "A Duck In a Cave!", "Duck", "In a Cave", 0)).state.prompt[0].favorite, False)
-assert_equal(favorite_prompts(State([], "", "", "", 0)).state.prompt, [])
-assert_equal(toggle_favorite(State([ArtPrompt("Duck", "In a Cave", "Creative", "A Duck In a Cave!", False)], "", "", "", 0), 0).state.prompt[0].favorite, True)
-assert_equal(delete_prompt(State([ArtPrompt("Duck", "In a Cave", "Creative", "A Duck In a Cave!", False)], "", "", "", 0), 0).state.prompt, [])
-assert_equal(art_challenges(State([], "", "", "", 0)).state.prompt, [])
-assert_equal(about(State([], "", "", "", 0)).state.prompt, [])
+assert_equal(index(State([], "", "", "", "", 0)).state.prompt, [])
+assert_equal(generate_prompt(State([], "", "", "", "", 0)).state.current_prompt, "")
+assert_equal(generate(State([], "", "", "", "", 0), "Dragon", "In a Cave").state.current_prompt, "A Dragon In a Cave!")
+assert_equal(random_prompt(State([], "", "", "", "", 0)).state.current_prompt, "")
+assert_equal(randoms(State([], "", "", "", "", 0)).state.generation_count, 1)
+assert_equal(saved_prompts(State([], "", "", "", "", 0)).state.prompt, [])
+assert_equal(save_prompt(State([], "A Duck In a Cave!", "", "Duck", "In a Cave", 0)).state.prompt[0].favorite, False)
+assert_equal(favorite_prompts(State([], "", "", "", "", 0)).state.prompt, [])
+assert_equal(toggle_favorite(State([ArtPrompt("Duck", "In a Cave", "Creative", "A Duck In a Cave!", False)], "", "", "", "", 0), 0).state.prompt[0].favorite, True)
+assert_equal(delete_prompt(State([ArtPrompt("Duck", "In a Cave", "Creative", "A Duck In a Cave!", False)], "", "", "", "", 0), 0).state.prompt, [])
+assert_equal(art_challenges(State([], "", "", "", "", 0)).state.current_challenge, "")
+assert_equal(challenges(State([], "", "", "", "", 0)).state.current_challenge in [
+    "Find a whiteborad and draw a character that takes up the whole board",
+    "Have your friends give you random words and create characters that represent those words",
+    "Draw using a medium you hate",
+    "Draw a face but roll a die for each facial feature to know how many to draw",
+    "Have a photoshoot with your friends and draw caricatures of the photos"
+], True)
+assert_equal(about(State([], "", "", "", "", 0)).state.prompt, [])
 
 initial_state = State(
     prompt=[],
     current_prompt="",
+    current_challenge="",
     custom_subject="",
     selected_setting="",
     generation_count=0
