@@ -36,8 +36,8 @@ def index(state: State) -> Page:
         Page: The page where the user actual can read or use the website.
     """
     return Page(state, [
-        Header("Welcome to Goof Art!"),
-        Text("Find a silly prompt for your next project!"),
+        change_text_size(Header("Welcome to Goof Art!"), 50),
+        change_text_size(Text("Find a silly prompt for your next project!"), 30),
         "\n",
         Button("Generate a Prompt", "generate_prompt"),
         Button("Random Prompt", "random_prompt"),
@@ -85,7 +85,7 @@ def generate_prompt(state: State) -> Page:
                               "in a box"
                             ]),
             
-        Button("Generate!", "generate"),
+        Button("Generate!", "generate", style_font_size="32px"),
         
         Text(state.current_prompt),
         "\n",
@@ -119,7 +119,7 @@ def generate(state: State, subject: str, setting:str):
     
     return Page(state, [
         Header("Your Art Prompt!"),
-        Text(state.current_prompt),
+        Text(state.current_prompt, style_font_size="30px"),
         Button("Save Prompt", "save_prompt"),
         "\n",
         Button("Generate Another", "generate_prompt"),
@@ -170,7 +170,7 @@ def randoms(state: State):
     state.generation_count += 1
 
     return Page(state, [
-        Text(state.current_prompt),
+        Text(state.current_prompt, style_font_size="30px"),
         Button("Save Prompt", "save_prompt"),
         "\n",
         Button("Try Again", "randoms"),
@@ -198,7 +198,7 @@ def saved_prompts(state: State):
         LineBreak()
         )
         page_components.append(
-            Text(prompt.full_prompt)
+            Text(prompt.full_prompt, style_font_size="30px")
         )
 
         if prompt.favorite:
@@ -263,7 +263,7 @@ def favorite_prompts(state: State):
         LineBreak()
         )
             page_components.append(
-                Text(prompt.full_prompt)
+                Text(prompt.full_prompt, style_font_size="30px")
             )
 
             page_components.append(
@@ -358,7 +358,7 @@ def challenges(state: State):
     state.current_challenge= subject
     
     return Page(state, [
-        Text(state.current_challenge),
+        Text(state.current_challenge, style_font_size="30px"),
         Button("Try Again", "challenges"),
         "\n",
         Button("Home", "index"),
@@ -409,7 +409,12 @@ assert_equal(challenges(State([], "", "", "", "", 0)).state.current_challenge in
     "Have your friends give you random words and create characters that represent those words",
     "Draw using a medium you hate",
     "Draw a face but roll a die for each facial feature to know how many to draw",
-    "Have a photoshoot with your friends and draw caricatures of the photos"
+    "Have a photoshoot with your friends and draw caricatures of the photos",
+    "Draw your friend upside down and don't flip the paper the right way until you're done",
+    "With a group each have a piece of paper and draw for 2 minutes then pass the paper in a circle until everyone has drawn on each other's papers",
+    "Draw something but you can only use the word of the object as your pencil strokes (ex. write apple multiple times to form a shape of an apple)",
+    "Draw what a song sounds like in your head",
+    "Use the random generator and draw it with your eyes closed"
 ], True)
 assert_equal(about(State([], "", "", "", "", 0)).state.prompt, [])
 
