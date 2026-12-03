@@ -341,7 +341,7 @@ def challenges(state: State):
     Returns:
         Page: Shows the art challenge to the user
     """
-    artchall = ["Find a whiteborad and draw a character that takes up the whole board",
+    artchall = ["Find a whiteboard and draw a character that takes up the whole board",
                 "Have your friends give you random words and create characters that represent those words",
                 "Draw using a medium you hate",
                 "Draw a face but roll a die for each facial feature to know how many to draw",
@@ -405,7 +405,7 @@ assert_equal(toggle_favorite(State([ArtPrompt("Duck", "In a Cave", "Creative", "
 assert_equal(delete_prompt(State([ArtPrompt("Duck", "In a Cave", "Creative", "A Duck In a Cave!", False)], "", "", "", "", 0), 0).state.prompt, [])
 assert_equal(art_challenges(State([], "", "", "", "", 0)).state.current_challenge, "")
 assert_equal(challenges(State([], "", "", "", "", 0)).state.current_challenge in [
-    "Find a whiteborad and draw a character that takes up the whole board",
+    "Find a whiteboard and draw a character that takes up the whole board",
     "Have your friends give you random words and create characters that represent those words",
     "Draw using a medium you hate",
     "Draw a face but roll a die for each facial feature to know how many to draw",
