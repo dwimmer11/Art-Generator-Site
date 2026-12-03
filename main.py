@@ -44,7 +44,8 @@ def index(state: State) -> Page:
         Button("Saved Prompts", "saved_prompts"),
         Button("Favorites", "favorite_prompts"),
         Button("Art Challenges", "art_challenges"),
-        Button("About", "about")
+        Button("About", "about"),
+        Image("Emoji", width=1200, height=600)
     ])
 
 @route
@@ -334,11 +335,11 @@ def art_challenges(state: State) -> Page:
 
 @route
 def challenges(state: State):
-    """Chooses a subject, setting, and adjective randomly and creates a sentence.
+    """Randomly picks the challenge.
     Args:
         state(State): dataclass for the website
     Returns:
-        Page: Shows the full random art prompt to the user and gives options of what to do next.
+        Page: Shows the art challenge to the user
     """
     artchall = ["Find a whiteborad and draw a character that takes up the whole board",
                 "Have your friends give you random words and create characters that represent those words",
